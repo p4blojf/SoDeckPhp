@@ -3,13 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="referrer" content="no-referrer">
-  <title>Volver a SoDeckPhp</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SoDeckPhp</title>
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; display:grid; grid-template-rows:auto 1fr;
+      font:1rem/1.55 system-ui,sans-serif; color:#f0eff6;
+      background:radial-gradient(ellipse at 50% 0%,#232139,transparent 38rem),#11131a }
+    header { padding:1rem clamp(1rem,3vw,3.5rem); border-bottom:1px solid #343749;
+      font-size:1.65rem; font-weight:750; letter-spacing:-.06em; color:white }
+    header::after { content:""; display:inline-block; width:.42em; height:.42em; margin-left:.12em;
+      border-radius:50%; background:radial-gradient(circle at 30% 20%,#bafff4,#45ddd9 34%,#7951ec) }
+    main { margin:auto; padding:2rem 1rem; width:min(100%,34rem) }
+    section { border:1px solid #343749; border-radius:1rem; padding:clamp(1.4rem,5vw,2.5rem);
+      background:radial-gradient(ellipse at 93% 5%,#433367,transparent 70%),#1b1e29 }
+    svg { display:block; color:#c2acff }
+    h1 { font-size:clamp(1.6rem,5vw,2rem); line-height:1.2; letter-spacing:-.04em; margin:1.25rem 0 .75rem }
+    p { color:#b7b7c8; margin:0 }
+    code { display:block; margin-top:1rem; overflow-wrap:anywhere; padding:.75rem;
+      border-radius:.6rem; background:#11131a; color:#bafff4 }
+    button { font:inherit; font-weight:650; border:0; border-radius:.65rem; padding:.8rem 1rem;
+      width:100%; margin-top:1.5rem; color:#1b142b; background:#c2acff; cursor:pointer }
+    button:hover { background:#ddceff }
+    button:focus-visible { outline:3px solid #45ddd9; outline-offset:4px }
+    [hidden] { display:none }
+  </style>
 </head>
 <body>
-  <p id="status">Abre SoDeckPhp y pulsa «Conectar con Sonos» para iniciar la autorización.</p>
-  <button id="signin" type="button">Sign in with Sonos</button>
+  <header>SoDeckPhp</header>
+  <main>
+    <section>
+      <svg width="48" height="40" viewBox="0 0 48 40" aria-hidden="true">
+        <path d="M4 17v6m8-13v20m8-26v32m8-23v14m8-19v24m8-15v6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <h1></h1>
+      <p id="status"></p>
+      <code hidden></code>
+      <button id="signin" type="button" hidden></button>
+      <noscript>Activa JavaScript para continuar. Enable JavaScript to continue.</noscript>
+    </section>
+  </main>
   <script>
+    const lang = (navigator.languages?.length ? navigator.languages : [navigator.language])
+      .map(tag => tag.toLowerCase().split("-")[0]).find(tag => tag === "es" || tag === "en") ?? "es";
+    document.documentElement.lang = lang;
+    const t = lang === "en" ? {
+      start: "Connect to Sonos", intro: "Open SoDeckPhp and select “Connect to Sonos” to start.",
+      open: "Open SoDeckPhp", ready: "Finish connecting to Sonos", denied: "Sonos authorization failed",
+      check: "Continue only if this is the address you used to open SoDeckPhp.",
+      back: "Return to SoDeckPhp", invalid: "Invalid Sonos response",
+      retry: "Go back to SoDeckPhp and start a new connection."
+    } : {
+      start: "Conectar con Sonos", intro: "Abre SoDeckPhp y pulsa «Conectar con Sonos» para empezar.",
+      open: "Abrir SoDeckPhp", ready: "Completa la conexión con Sonos", denied: "Sonos no autorizó la conexión",
+      check: "Continúa solo si esta es la dirección que usaste para abrir SoDeckPhp.",
+      back: "Volver a SoDeckPhp", invalid: "Respuesta de Sonos no válida",
+      retry: "Vuelve a SoDeckPhp e inicia una nueva conexión."
+    };
+    function show(title, message) {
+      document.title = title + " · SoDeckPhp";
+      document.querySelector("h1").textContent = title;
+      document.querySelector("#status").textContent = message;
+    }
     const signin = document.querySelector("#signin");
+    show(t.start, t.intro);
+    signin.hidden = false;
+    signin.textContent = t.open;
     signin.onclick = () => location.replace("http://127.0.0.1:8080/");
     const params = new URLSearchParams(location.search);
     const state = params.get("state") ?? "";
@@ -39,14 +98,15 @@
         if (code) callback.searchParams.set("code", code);
         if (error) callback.searchParams.set("error", error);
         // A static relay cannot verify the session nonce before forwarding the code.
-        document.querySelector("#status").textContent =
-          "Continúa solo si esta dirección HTTP es la de tu SoDeckPhp: " + callback.origin;
-        signin.textContent = "Volver a SoDeckPhp";
+        show(error ? t.denied : t.ready, t.check);
+        const destination = document.querySelector("code");
+        destination.textContent = callback.origin;
+        destination.hidden = false;
+        signin.textContent = t.back;
         signin.onclick = () => location.replace(callback.href);
         signin.hidden = false;
       } else {
-        document.querySelector("#status").textContent =
-          "El retorno de Sonos no es válido. Vuelve a SoDeckPhp e inicia la conexión de nuevo.";
+        show(t.invalid, t.retry);
       }
     }
   </script>
