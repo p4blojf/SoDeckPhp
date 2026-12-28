@@ -1,6 +1,5 @@
 *
 !.gitignore
-!bootstrap.min.css
 !sodeckphp.css
 !now-playing.js
 !dashboard.js

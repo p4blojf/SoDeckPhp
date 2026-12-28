@@ -8,6 +8,8 @@ Para escuchar Apple Music, vincula tu suscripción en Sonos y guarda allí un á
 
 ## Desarrollo local
 
+Composer instala Bootstrap y Font Awesome. Al ejecutar `composer install` o `composer update`, Yii publica los archivos necesarios en `public/assets/`. Para regenerarlos ejecuta `composer publish-assets`.
+
 En el directorio principal del proyecto ejecuta `php yii serve`. Abre http://127.0.0.1:8080 y deja la terminal abierta. Pulsa Ctrl+C para detener el servidor. Usa `php yii list` para consultar los comandos disponibles.
 
 ## Primer inicio en /setup

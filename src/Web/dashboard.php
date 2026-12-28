@@ -35,9 +35,9 @@ $hidden = static function () use ($escape, $csrf, $household, $group): void {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $t('SoDeckPhp · Control Sonos') ?></title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="stylesheet" href="/assets/bootstrap.min.css">
-    <link rel="stylesheet" href="/vendor/fontawesome/css/fontawesome.min.css">
-    <link rel="stylesheet" href="/vendor/fontawesome/css/solid.min.css">
+    <link rel="stylesheet" href="/assets/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/assets/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="/assets/fontawesome/css/solid.min.css">
     <link rel="stylesheet" href="/assets/sodeckphp.css?v=<?= filemtime(dirname(__DIR__, 2) . '/public/assets/sodeckphp.css') ?>">
 </head>
 <body>
