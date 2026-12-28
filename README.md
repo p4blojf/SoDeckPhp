@@ -29,7 +29,7 @@ php yii serve
 
 Abre http://127.0.0.1:8080. El asistente se abre si faltan credenciales. Para autorizar desde la dirección local, usa el retorno de GitHub Pages descrito abajo. Si registras un callback HTTPS que apunta directamente a SoDeckPhp, inicia la conexión desde ese mismo origen HTTPS.
 
-Con el retorno de GitHub Pages, abre SoDeckPhp desde `http://127.0.0.1:8080`, configura `SONOS_LOCAL_IP=127.0.0.1:8080` y registra exactamente `https://p4blojf.github.io/p-controller/` como Redirect URI en Sonos. Ese mismo valor va en `SONOS_REDIRECT_URI`. Publica `public/oauth-relay.html` como `index.html` en la raíz de ese sitio. SoDeckPhp incluye el destino local dentro de `state` para que GitHub Pages pueda devolver el navegador a la instancia que inició la conexión. Inicia el flujo desde SoDeckPhp.
+Con el retorno de GitHub Pages, abre SoDeckPhp desde `http://127.0.0.1:8080`, configura `SONOS_LOCAL_IP=127.0.0.1:8080` y registra exactamente `https://p4blojf.github.io/SoDeckPhp/` como Redirect URI en Sonos. Ese mismo valor va en `SONOS_REDIRECT_URI`. En GitHub, selecciona **Settings → Pages → GitHub Actions**. El flujo `.github/workflows/pages.yml` publica únicamente `public/oauth-relay.html` como `index.html`. SoDeckPhp incluye el destino local dentro de `state` para que GitHub Pages pueda devolver el navegador a la instancia que inició la conexión. Inicia el flujo desde SoDeckPhp.
 
 ## Servidor web (ejemplo para Debian y derivados)
 

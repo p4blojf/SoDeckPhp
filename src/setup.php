@@ -138,11 +138,8 @@ small,p{color:#c3ced1}code{overflow-wrap:anywhere}aside{background:#562c27;paddi
 <input type="password" name="<?= $key ?>" autocomplete="new-password" <?= $values[$key] === '' ? 'required' : 'placeholder="Deja en blanco para conservar el secreto"' ?>>
 <?php elseif ($key === 'SONOS_LOCAL_IP'): ?>
 <small> · Solo para GitHub Pages</small>
-<select name="<?= $key ?>">
-<?php foreach (Sonos::RELAY_TARGETS as $target): ?>
-<option <?= $values[$key] === $target ? 'selected' : '' ?>><?= $target ?></option>
-<?php endforeach ?>
-</select>
+<input name="<?= $key ?>" value="<?= $escape($values[$key]) ?>" placeholder="127.0.0.1:8080">
+<small>IPv4 o IPv6 entre corchetes, con puerto opcional. Ejemplos: 10.0.0.5:8080 o [::1]:8080.</small>
 <?php else: ?>
 <input required name="<?= $key ?>" type="<?= $key === 'SONOS_REDIRECT_URI' ? 'url' : 'text' ?>" value="<?= $escape($values[$key] ?: ($key === 'SONOS_REDIRECT_URI' ? $defaultUri : '')) ?>">
 <?php endif ?>

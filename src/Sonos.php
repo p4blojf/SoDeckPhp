@@ -12,8 +12,8 @@ final readonly class Sonos
     public const SESSION_LIFETIME = 30 * 24 * 60 * 60;
     private const OAUTH = 'https://api.sonos.com/login/v3/oauth';
     private const API = 'https://api.ws.sonos.com/control/api/v1';
-    public const RELAY = 'https://p4blojf.github.io/p-controller/';
-    public const RELAY_TARGETS = ['127.0.0.1:8080', '192.168.1.100', '192.168.1.100:8080'];
+    public const RELAY = 'https://p4blojf.github.io/SoDeckPhp/';
+    private const LEGACY_RELAY = 'https://p4blojf.github.io/p-controller/';
 
     public function __construct(private SessionInterface $session) {}
 
@@ -28,7 +28,20 @@ final readonly class Sonos
             && parse_url($uri, PHP_URL_SCHEME) === 'https'
             && parse_url($uri, PHP_URL_USER) === null
             && parse_url($uri, PHP_URL_FRAGMENT) === null
-            && (!self::isRelay($uri) || in_array($values['SONOS_LOCAL_IP'] ?: '127.0.0.1:8080', self::RELAY_TARGETS, true));
+            && (!self::isRelay($uri) || self::validRelayTarget($values['SONOS_LOCAL_IP'] ?? ''));
+    }
+
+    private static function validRelayTarget(string $target): bool
+    {
+        if ($target === '') {
+            return true; // Use the default loopback address.
+        }
+        if (!preg_match('/\A(?:([0-9.]+)|\[([a-fA-F0-9:.]+)\])(?::([1-9][0-9]{0,4}))?\z/', $target, $parts)) {
+            return false;
+        }
+        return ($parts[3] ?? 80) <= 65535 && ($parts[1] !== ''
+            ? filter_var($parts[1], FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false
+            : filter_var($parts[2], FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false);
     }
 
     public static function settings(): array
@@ -69,7 +82,9 @@ final readonly class Sonos
         $state = bin2hex(random_bytes(32));
         $redirect = self::setting('SONOS_REDIRECT_URI');
         if ($this->usesRelay()) {
-            $redirect .= '?local_ip=' . $this->relayTarget();
+            if (str_starts_with($redirect, self::LEGACY_RELAY)) {
+                $redirect .= '?local_ip=' . strtr($this->relayTarget(), ['[' => '%5B', ']' => '%5D']);
+            }
             $state .= '.local_ip=' . $this->relayTarget();
         }
         $this->session->set('sonos_state', [
@@ -325,14 +340,19 @@ final readonly class Sonos
 
     private static function isRelay(string $uri): bool
     {
-        return in_array($uri, [self::RELAY, self::RELAY . 'index.html'], true);
+        return in_array($uri, [
+            self::RELAY, self::RELAY . 'index.html',
+            self::LEGACY_RELAY, self::LEGACY_RELAY . 'index.html',
+        ], true);
     }
 
     public function completeFromRelay(string $url): void
     {
         $parts = parse_url($url);
         $origin = ($parts['scheme'] ?? '') . '://' . ($parts['host'] ?? '') . ($parts['path'] ?? '');
-        if (!$this->usesRelay() || !in_array($origin, [self::RELAY, self::RELAY . 'index.html'], true)
+        if (!$this->usesRelay() || !self::isRelay($origin)
+            || !str_starts_with($origin, str_starts_with(self::setting('SONOS_REDIRECT_URI'), self::RELAY)
+                ? self::RELAY : self::LEGACY_RELAY)
             || isset($parts['user']) || isset($parts['pass']) || isset($parts['port']) || !isset($parts['query'])
         ) {
             throw new RuntimeException('Pega la URL de retorno que aparece en GitHub Pages después de autorizar SoDeckPhp.');

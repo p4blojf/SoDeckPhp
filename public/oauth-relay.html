@@ -13,20 +13,37 @@
     signin.onclick = () => location.replace("http://127.0.0.1:8080/");
     const params = new URLSearchParams(location.search);
     const state = params.get("state") ?? "";
-    const local_ipParam = /^[a-f0-9]{64}\.local_ip=(127\.0\.0\.1:8080|192\.168\.1\.100(?::8080)?)$/.exec(state)?.[1];
+    function validTarget(target) {
+      const match = /^(?:(\d+\.\d+\.\d+\.\d+)|\[([a-fA-F0-9:.]+)\])(?::([1-9]\d{0,4}))?$/.exec(target);
+      if (!match || Number(match[3] ?? 80) > 65535) return false;
+      if (match[1]) return match[1].split(".").every(n => String(Number(n)) === n && Number(n) <= 255);
+      try {
+        new URL("http://" + target);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    const local_ipParam = /^[a-f0-9]{64}\.local_ip=(.+)$/.exec(state)?.[1];
     const code = params.get("code");
     const error = params.get("error");
 
     if (location.search) {
       signin.hidden = true;
       history.replaceState(null, "", location.pathname);
-      if (local_ipParam && (code || error) &&
+      if (validTarget(local_ipParam) && (code || error) &&
+          params.getAll("state").length === 1 && params.getAll("local_ip").length <= 1 &&
           (!params.has("local_ip") || params.get("local_ip") === local_ipParam)) {
         const callback = new URL("http://" + local_ipParam + "/oauth/callback");
         callback.searchParams.set("state", state);
         if (code) callback.searchParams.set("code", code);
         if (error) callback.searchParams.set("error", error);
-        location.replace(callback.href);
+        // A static relay cannot verify the session nonce before forwarding the code.
+        document.querySelector("#status").textContent =
+          "Continúa solo si esta dirección HTTP es la de tu SoDeckPhp: " + callback.origin;
+        signin.textContent = "Volver a SoDeckPhp";
+        signin.onclick = () => location.replace(callback.href);
+        signin.hidden = false;
       } else {
         document.querySelector("#status").textContent =
           "El retorno de Sonos no es válido. Vuelve a SoDeckPhp e inicia la conexión de nuevo.";

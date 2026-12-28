@@ -46,7 +46,7 @@ pre code { overflow-wrap: normal; }
 </section>
 <section><h2>2. Registra la dirección de retorno</h2>
 <p>En la configuración de la clave, busca <strong>Redirect URI</strong>. Sonos enviará el navegador a esa dirección después de autorizar el acceso. Elige una opción y guarda los cambios.</p>
-<ul><li><strong>A · En tu ordenador.</strong> Usa <code>https://p4blojf.github.io/p-controller/</code> con la barra final. Es la página de retorno de GitHub Pages configurada en SoDeckPhp. Solo úsala si confías en quien administra esa página.</li>
+<ul><li><strong>A · En tu ordenador.</strong> Usa <code>https://p4blojf.github.io/SoDeckPhp/</code> con la barra final. Es la página de retorno de GitHub Pages configurada en SoDeckPhp. Solo úsala si confías en quien administra esa página.</li>
 <li><strong>B · En tu servidor.</strong> Usa <code>https://musica.example.com/oauth/callback</code> sustituyendo el dominio por el tuyo.</li></ul>
 <p>Sonos requiere una URL HTTPS accesible públicamente. La dirección local <code>http://127.0.0.1:8080/</code> sirve para abrir el panel. En <code>SONOS_REDIRECT_URI</code> debes copiar exactamente la URL HTTPS registrada.</p>
 </section>
@@ -66,8 +66,8 @@ composer --version</code></pre>
 composer check-platform-reqs</code></pre>
 <p>Para la opción A, comprueba estos valores en tu configuración.</p>
 <pre><code>SONOS_LOCAL_IP=127.0.0.1:8080
-SONOS_REDIRECT_URI=https://p4blojf.github.io/p-controller/</code></pre>
-<p>Este método requiere que <code>public/oauth-relay.html</code> (como <code>index.html</code>) esté publicado en esa dirección de GitHub Pages. Para usar tu propio dominio, sigue la opción B.</p>
+SONOS_REDIRECT_URI=https://p4blojf.github.io/SoDeckPhp/</code></pre>
+<p>GitHub Actions publica <code>public/oauth-relay.html</code> como <code>index.html</code>. Comprueba la dirección de destino antes de volver a SoDeckPhp. Para usar tu propio dominio, sigue la opción B.</p>
 <pre><code>php yii serve</code></pre>
 <p>Abre <a href="http://127.0.0.1:8080/">http://127.0.0.1:8080/</a> en el mismo ordenador. Deja la terminal abierta y pulsa Ctrl+C para detener el servidor.</p>
 </section>
