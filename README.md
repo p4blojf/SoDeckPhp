@@ -12,9 +12,9 @@ En el directorio principal del proyecto ejecuta `php yii serve`. Abre http://127
 
 ## Primer inicio en /setup
 
-Si faltan credenciales, el panel abre el asistente. Introduce Key, Secret y la Redirect URI registrada en Sonos. En IIS, Apache y Caddy abre el sitio por HTTPS y copia el c骴igo que se genera al abrir el asistente desde `runtime/setup-code.txt` en el servidor. El servidor integrado de PHP en localhost completa este paso autom醫icamente.
+Si faltan credenciales, el panel abre el asistente. Introduce Key, Secret y la Redirect URI registrada en Sonos. En IIS, Apache y Caddy abre el sitio por HTTPS y copia el c贸digo que se genera al abrir el asistente desde `runtime/setup-code.txt` en el servidor. El servidor integrado de PHP en localhost completa este paso autom谩ticamente.
 
-El asistente guarda los valores en `runtime/sonos.env` y se desactiva al completar la configuraci髇. Conserva este archivo al actualizar o limpiar cach閟. Las variables de proceso tienen prioridad, despu閟 se lee la configuraci髇 del asistente y por 鷏timo el `.env` de la ra韟. Para repetir la instalaci髇, mueve `runtime/sonos.env` a una ubicaci髇 privada y comprueba que las otras fuentes no aportan ya todos los valores.
+El asistente guarda los valores en `runtime/sonos.env` y se desactiva al completar la configuraci贸n. Conserva este archivo al actualizar o limpiar cach茅s. Las variables de proceso tienen prioridad, despu茅s se lee la configuraci贸n del asistente y por 煤ltimo el `.env` de la ra铆z. Para repetir la instalaci贸n, mueve `runtime/sonos.env` a una ubicaci贸n privada y comprueba que las otras fuentes no aportan ya todos los valores.
 
 SoDeckPhp recuerda la autorizaci贸n durante 30 d铆as en el mismo navegador y la misma direcci贸n. La cookie contiene el identificador de sesi贸n. Los tokens de Sonos se guardan en el servidor, en `runtime/sessions/` para el servidor local de PHP y en `/var/lib/sodeckphp/sessions` para el ejemplo de PHP-FPM. Cerrar sesi贸n elimina la autorizaci贸n guardada.
 
@@ -42,8 +42,8 @@ sudo install -d -o sodeckphp -g sodeckphp -m 0700 /var/lib/sodeckphp/sessions
 
 Copia este proyecto a `/srv/sodeckphp` como tu usuario de despliegue y ejecuta all铆 `composer install --no-dev --no-interaction --optimize-autoloader`. El usuario `sodeckphp` necesita lectura del c贸digo y escritura en `runtime/`; el usuario `caddy` necesita lectura de `public/` y acceso de recorrido a sus directorios padre.
 
-1. Publica 鷑icamente `public/` y concede escritura en `runtime/` al usuario de PHP. Restringe el acceso al panel a usuarios autorizados. Configura el servidor para enviar las rutas de la app a `public/index.php`.
+1. Publica 煤nicamente `public/` y concede escritura en `runtime/` al usuario de PHP. Restringe el acceso al panel a usuarios autorizados. Configura el servidor para enviar las rutas de la app a `public/index.php`.
 2. Usa un dominio p煤blicamente enrutable con HTTPS, o un t煤nel HTTPS con ese dominio, seg煤n los requisitos de Sonos. Registra en **Redirect URI** la URL exacta del panel seguida de `/oauth/callback` y pon la misma URL en el asistente. **Event Callback URL** puede quedar vac铆o.
-3. Abre `/setup` por HTTPS, guarda la configuraci髇, pulsa **Conectar con Sonos** y autoriza tu cuenta. Selecciona un grupo y prueba un favorito guardado de Apple Music.
+3. Abre `/setup` por HTTPS, guarda la configuraci贸n, pulsa **Conectar con Sonos** y autoriza tu cuenta. Selecciona un grupo y prueba un favorito guardado de Apple Music.
 
 [Autorizaci贸n de Sonos](https://docs.sonos.com/docs/authorize) 路 [API de favoritos](https://docs.sonos.com/reference/favorites-loadfavorite-groupid)

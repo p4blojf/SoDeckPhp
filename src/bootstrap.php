@@ -28,7 +28,7 @@ try {
     // Parser exceptions may contain a line with credentials.
     http_response_code(500);
     header('Content-Type: text/plain; charset=utf-8');
-    exit('Revisa la sintaxis y los permisos de .env y runtime/sonos.env. Guarda una copia privada antes de retirar un archivo dañado y volver a /setup.');
+    exit('Revisa la sintaxis y los permisos de .env y runtime/sonos.env. Guarda una copia privada antes de retirar un archivo daÃ±ado y volver a /setup.');
 }
 
 Environment::prepare();
