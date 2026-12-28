@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    '@root' => dirname(__DIR__, 2),
+    '@src' => '@root/src',
+    '@assets' => '@root/public/assets',
+    '@assetsUrl' => '@baseUrl/assets',
+    '@baseUrl' => '/',
+    '@public' => '@root/public',
+    '@runtime' => '@root/runtime',
+    '@vendor' => '@root/vendor',
+];

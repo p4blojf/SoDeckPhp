@@ -1,0 +1,49 @@
+# SoDeckPhp
+
+Panel web de Sonos para ordenadores y m贸viles, desarrollado con Yii3, PHP 8.2 a 8.5 y Bootstrap 5.3.9. Usa el API oficial de Sonos para mostrar sistemas, habitaciones, favoritos y la pista actual, y para controlar grupos, volumen y reproducci贸n.
+
+Para escuchar Apple Music, vincula tu suscripci贸n en Sonos y guarda all铆 un 谩lbum, lista o canci贸n como favorito. SoDeckPhp carga ese favorito en el grupo seleccionado. La b煤squeda en el cat谩logo, la edici贸n de la biblioteca de Apple Music y la gesti贸n de la cola quedan pendientes.
+
+[Manual de instalaci贸n](install.html)
+
+## Desarrollo local
+
+En el directorio principal del proyecto ejecuta `php yii serve`. Abre http://127.0.0.1:8080 y deja la terminal abierta. Pulsa Ctrl+C para detener el servidor. Usa `php yii list` para consultar los comandos disponibles.
+
+## Primer inicio en /setup
+
+Si faltan credenciales, el panel abre el asistente. Introduce Key, Secret y la Redirect URI registrada en Sonos. En IIS, Apache y Caddy abre el sitio por HTTPS y copia el c骴igo que se genera al abrir el asistente desde `runtime/setup-code.txt` en el servidor. El servidor integrado de PHP en localhost completa este paso autom醫icamente.
+
+El asistente guarda los valores en `runtime/sonos.env` y se desactiva al completar la configuraci髇. Conserva este archivo al actualizar o limpiar cach閟. Las variables de proceso tienen prioridad, despu閟 se lee la configuraci髇 del asistente y por 鷏timo el `.env` de la ra韟. Para repetir la instalaci髇, mueve `runtime/sonos.env` a una ubicaci髇 privada y comprueba que las otras fuentes no aportan ya todos los valores.
+
+SoDeckPhp recuerda la autorizaci贸n durante 30 d铆as en el mismo navegador y la misma direcci贸n. La cookie contiene el identificador de sesi贸n. Los tokens de Sonos se guardan en el servidor, en `runtime/sessions/` para el servidor local de PHP y en `/var/lib/sodeckphp/sessions` para el ejemplo de PHP-FPM. Cerrar sesi贸n elimina la autorizaci贸n guardada.
+
+Instala Composer y PHP con cURL, mbstring y OpenSSL, y ejecuta:
+
+```sh
+composer install
+php yii serve
+```
+
+Abre http://127.0.0.1:8080. El asistente se abre si faltan credenciales. Para autorizar desde la direcci贸n local, usa el retorno de GitHub Pages descrito abajo. Si registras un callback HTTPS que apunta directamente a SoDeckPhp, inicia la conexi贸n desde ese mismo origen HTTPS.
+
+Con el retorno de GitHub Pages, abre SoDeckPhp desde `http://127.0.0.1:8080`, configura `SONOS_LOCAL_IP=127.0.0.1:8080` y registra exactamente `https://p4blojf.github.io/p-controller/` como Redirect URI en Sonos. Ese mismo valor va en `SONOS_REDIRECT_URI`. Publica `public/oauth-relay.html` como `index.html` en la ra铆z de ese sitio. SoDeckPhp incluye el destino local dentro de `state` para que GitHub Pages pueda devolver el navegador a la instancia que inici贸 la conexi贸n. Inicia el flujo desde SoDeckPhp.
+
+## Servidor web (ejemplo para Debian y derivados)
+
+El despliegue de ejemplo usa Caddy, PHP-FPM y una cuenta Linux de servicio sin acceso interactivo. Ejecuta los pasos desde una cuenta SSH existente con permisos de administraci贸n. Si ya hay un servidor web en los puertos 80/443, usa su configuraci贸n HTTPS y adapta el propietario de `/run/php/sodeckphp.sock` a su usuario.
+
+```sh
+sudo apt update
+sudo apt install php-cli php-fpm php-curl php-mbstring composer unzip caddy
+getent passwd sodeckphp >/dev/null || sudo useradd --system --user-group --home-dir /var/lib/sodeckphp --shell /usr/sbin/nologin sodeckphp
+sudo install -d -o sodeckphp -g sodeckphp -m 0700 /var/lib/sodeckphp/sessions
+```
+
+Copia este proyecto a `/srv/sodeckphp` como tu usuario de despliegue y ejecuta all铆 `composer install --no-dev --no-interaction --optimize-autoloader`. El usuario `sodeckphp` necesita lectura del c贸digo y escritura en `runtime/`; el usuario `caddy` necesita lectura de `public/` y acceso de recorrido a sus directorios padre.
+
+1. Publica 鷑icamente `public/` y concede escritura en `runtime/` al usuario de PHP. Restringe el acceso al panel a usuarios autorizados. Configura el servidor para enviar las rutas de la app a `public/index.php`.
+2. Usa un dominio p煤blicamente enrutable con HTTPS, o un t煤nel HTTPS con ese dominio, seg煤n los requisitos de Sonos. Registra en **Redirect URI** la URL exacta del panel seguida de `/oauth/callback` y pon la misma URL en el asistente. **Event Callback URL** puede quedar vac铆o.
+3. Abre `/setup` por HTTPS, guarda la configuraci髇, pulsa **Conectar con Sonos** y autoriza tu cuenta. Selecciona un grupo y prueba un favorito guardado de Apple Music.
+
+[Autorizaci贸n de Sonos](https://docs.sonos.com/docs/authorize) 路 [API de favoritos](https://docs.sonos.com/reference/favorites-loadfavorite-groupid)

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalación de SoDeckPhp</title>
+<style>
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #172b2b; background: #f3f6f5; }
+body { margin: 0; line-height: 1.65; }
+main { max-width: 52rem; margin: auto; padding: 2rem 1rem 4rem; }
+header, section { background: white; padding: clamp(1.1rem, 4vw, 2rem); margin-bottom: 1rem; border: 1px solid #d5e0dc; border-radius: .75rem; }
+header { background: #123b38; color: white; }
+header a { color: #bcf2dc; }
+h1, h2, h3 { line-height: 1.2; margin-top: 0; }
+h3 { margin-top: 1.4rem; }
+a { color: #075e55; }
+nav { margin-bottom: 1rem; }
+nav ul { display: flex; flex-wrap: wrap; gap: .25rem 1.2rem; padding: 0; list-style: none; }
+pre { overflow: auto; background: #142927; color: #eef9f4; padding: 1rem; border-radius: .5rem; line-height: 1.5; }
+code { overflow-wrap: anywhere; }
+pre code { overflow-wrap: normal; }
+.note { border-inline-start: .25rem solid #1b806e; padding-inline-start: .85rem; }
+@media print {
+  :root, header, pre { background: white; color: black; }
+  header a { color: black; }
+  main { max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; border: 1px solid #aaa; break-inside: avoid; }
+  nav { display: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Instalación de SoDeckPhp</h1>
+<p>Para controlar tus altavoces necesitas una <strong>Key</strong> y un <strong>Secret</strong> de Sonos. Esta pareja de credenciales identifica a SoDeckPhp. Después de instalar el panel, iniciarás sesión con la cuenta de Sonos que controla tus altavoces.</p></header>
+<section><h2>1. Obtén la Key y el Secret de Sonos</h2>
+<p>Si ya tienes ambas credenciales de una misma integración de control, pasa al paso 2.</p>
+<ol>
+<li>Entra en el portal de desarrolladores de Sonos, inicia sesión y abre el gestor de integraciones (<strong>Integration Manager</strong>).</li>
+<li>Selecciona <strong>New control integration</strong>.</li>
+<li>Escribe <strong>SoDeckPhp</strong> como nombre. Aparecerá al autorizar el acceso. Añade una descripción, por ejemplo «Panel web para controlar la reproducción y el volumen de mis altavoces», elige la categoría que mejor lo describa y pulsa <strong>Continue</strong>.</li>
+<li>Asigna un nombre a la clave, por ejemplo <code>SoDeckPhp-casa</code>, y pulsa <strong>Save</strong>. Ese nombre solo sirve para reconocer la clave.</li>
+<li>Guarda la <strong>Key</strong> y el <strong>Secret</strong> de esa credencial en un lugar privado. Mantén abierto el gestor para configurar la dirección de retorno.</li>
+</ol>
+<p><a href="https://developer.sonos.com/" target="_blank" rel="noopener">Abrir el portal de desarrolladores de Sonos</a> · <a href="https://docs.sonos.com/docs/authorize" target="_blank" rel="noopener">Consultar la guía oficial de autorización</a></p>
+</section>
+<section><h2>2. Registra la dirección de retorno</h2>
+<p>En la configuración de la clave, busca <strong>Redirect URI</strong>. Sonos enviará el navegador a esa dirección después de autorizar el acceso. Elige una opción y guarda los cambios.</p>
+<ul><li><strong>A · En tu ordenador.</strong> Usa <code>https://p4blojf.github.io/p-controller/</code> con la barra final. Es la página de retorno de GitHub Pages configurada en SoDeckPhp. Solo úsala si confías en quien administra esa página.</li>
+<li><strong>B · En tu servidor.</strong> Usa <code>https://musica.example.com/oauth/callback</code> sustituyendo el dominio por el tuyo.</li></ul>
+<p>Sonos requiere una URL HTTPS accesible públicamente. La dirección local <code>http://127.0.0.1:8080/</code> sirve para abrir el panel. En <code>SONOS_REDIRECT_URI</code> debes copiar exactamente la URL HTTPS registrada.</p>
+</section>
+<section><h2>3. Prepara el equipo</h2><p>Instala PHP 8.2 a 8.5 con cURL, filter, mbstring y OpenSSL, y Composer. Descomprime o clona el proyecto en una carpeta propia. Abre allí una terminal.</p>
+<pre><code>php -v
+php -m
+composer --version</code></pre>
+</section>
+<section><h2>4. Prepara los datos para /setup</h2>
+<p>Despu�s de arrancar la aplicaci�n en el paso 5, abre <code>/setup</code>. En servidores HTTPS copia el c�digo de <code>runtime/setup-code.txt</code>. El asistente crea <code>runtime/sonos.env</code> y se cierra al guardar.</p>
+<ul><li><strong>Key → <code>SONOS_CLIENT_ID</code></strong>. Sustituye el identificador de ejemplo por la Key generada por Sonos.</li>
+<li><strong>Secret → <code>SONOS_CLIENT_SECRET</code></strong>. Pega el Secret de esa misma Key. Tu contraseña de Sonos solo se introduce al iniciar sesión en Sonos.</li>
+<li><strong>Redirect URI → <code>SONOS_REDIRECT_URI</code></strong>. Pega la dirección del paso 2.</li></ul>
+<p class="note">Conserva tu configuración si estás actualizando. Mantén los secretos fuera del repositorio y de la carpeta pública.</p></section>
+<section><h2>5A · En tu ordenador</h2>
+<pre><code>composer install
+composer check-platform-reqs</code></pre>
+<p>Para la opción A, comprueba estos valores en tu configuración.</p>
+<pre><code>SONOS_LOCAL_IP=127.0.0.1:8080
+SONOS_REDIRECT_URI=https://p4blojf.github.io/p-controller/</code></pre>
+<p>Este método requiere que <code>public/oauth-relay.html</code> (como <code>index.html</code>) esté publicado en esa dirección de GitHub Pages. Para usar tu propio dominio, sigue la opción B.</p>
+<pre><code>php yii serve</code></pre>
+<p>Abre <a href="http://127.0.0.1:8080/">http://127.0.0.1:8080/</a> en el mismo ordenador. Deja la terminal abierta y pulsa Ctrl+C para detener el servidor.</p>
+</section>
+<section><h2>5B · En un servidor HTTPS</h2>
+<ol><li>Copia el proyecto al servidor y ejecuta desde la raíz
+<pre><code>composer install --no-dev --optimize-autoloader
+composer check-platform-reqs --no-dev</code></pre></li>
+<li>Configura el servidor web para servir únicamente <code>public/</code>. Envía las rutas que no correspondan a archivos a <code>public/index.php</code>. Habilita HTTPS con un certificado válido para tu dominio.</li>
+<li>Concede al proceso PHP lectura del código y escritura en <code>runtime/</code> y en el directorio de sesiones. Configura el servidor para enviar las rutas de la app a <code>public/index.php</code>.</li>
+<li>Comprueba que la dirección del paso 2 usa el dominio de este servidor y termina en <code>/oauth/callback</code>.</li>
+<li>Recarga los servicios y abre el panel desde ese mismo dominio HTTPS.</li></ol></section>
+<section><h2>6. Comprueba la conexión</h2>
+<p>Pulsa <strong>Conectar con Sonos</strong>, autoriza tu cuenta y selecciona un grupo. Prueba la reproducción de un favorito a volumen bajo.</p>
+<ul><li>Si falla la autorización, comprueba las credenciales y la coincidencia exacta de la URL de retorno. Reinicia el servidor tras cambiar la configuración.</li>
+<li>Si GitHub Pages no te devuelve al panel, abre la opción de conexión manual en la pestaña original y pega la URL de retorno completa. Evita compartirla.</li>
+<li>Si se pierde la sesión, revisa los permisos del directorio de sesiones y usa siempre la misma dirección y navegador.</li></ul></section>
+</main></body></html>

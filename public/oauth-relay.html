@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <title>Volver a SoDeckPhp</title>
+</head>
+<body>
+  <p id="status">Abre SoDeckPhp y pulsa «Conectar con Sonos» para iniciar la autorización.</p>
+  <button id="signin" type="button">Sign in with Sonos</button>
+  <script>
+    const signin = document.querySelector("#signin");
+    signin.onclick = () => location.replace("http://127.0.0.1:8080/");
+    const params = new URLSearchParams(location.search);
+    const state = params.get("state") ?? "";
+    const local_ipParam = /^[a-f0-9]{64}\.local_ip=(127\.0\.0\.1:8080|192\.168\.1\.100(?::8080)?)$/.exec(state)?.[1];
+    const code = params.get("code");
+    const error = params.get("error");
+
+    if (location.search) {
+      signin.hidden = true;
+      history.replaceState(null, "", location.pathname);
+      if (local_ipParam && (code || error) &&
+          (!params.has("local_ip") || params.get("local_ip") === local_ipParam)) {
+        const callback = new URL("http://" + local_ipParam + "/oauth/callback");
+        callback.searchParams.set("state", state);
+        if (code) callback.searchParams.set("code", code);
+        if (error) callback.searchParams.set("error", error);
+        location.replace(callback.href);
+      } else {
+        document.querySelector("#status").textContent =
+          "El retorno de Sonos no es válido. Vuelve a SoDeckPhp e inicia la conexión de nuevo.";
+      }
+    }
+  </script>
+</body>
+</html>
